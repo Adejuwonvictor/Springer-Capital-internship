@@ -1,0 +1,29 @@
+name: PII Log Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check-logs-for-pii:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: grab the code
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Step 2: make sure Python is available
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Step 3: run the demo app, which writes a log line with dummy PII.
+      - name: Generate log output from the app
+        run: python3 app.py > app_output.log 2>&1
+
+      # Step 4: run the bash scanner against that log file.
+      - name: Scan log output for unmasked PII
+        run: chmod +x scanner.sh && ./scanner.sh app_output.log
